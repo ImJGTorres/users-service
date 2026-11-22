@@ -61,6 +61,7 @@ class UserRestControllerTest {
         UserResponseDto response = new UserResponseDto();
         response.setName("Ana");
         response.setLastName("Gomez");
+        response.setId(11L);
         response.setEmail(VALID_EMAIL);
         response.setRole("OWNER");
         when(userHandler.saveOwner(any(UserRequestDto.class))).thenReturn(response);
@@ -71,6 +72,7 @@ class UserRestControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value(VALID_EMAIL))
                 .andExpect(jsonPath("$.role").value("OWNER"))
+                .andExpect(jsonPath("$.id").value(11))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
 
@@ -163,6 +165,7 @@ class UserRestControllerTest {
         UserResponseDto response = new UserResponseDto();
         response.setName("Ana");
         response.setLastName("Gomez");
+        response.setId(12L);
         response.setEmail(VALID_EMAIL);
         response.setRole("EMPLOYEE");
         when(userHandler.saveEmployee(any(AccountRequestDto.class))).thenReturn(response);
@@ -173,6 +176,7 @@ class UserRestControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value(VALID_EMAIL))
                 .andExpect(jsonPath("$.role").value("EMPLOYEE"))
+                .andExpect(jsonPath("$.id").value(12))
                 .andExpect(jsonPath("$.password").doesNotExist());
 
         verify(userHandler, never()).saveOwner(any());
@@ -232,6 +236,7 @@ class UserRestControllerTest {
     void saveClientWithValidRequestReturns201AndTheCreatedClientWithoutPassword() throws Exception {
         UserResponseDto response = new UserResponseDto();
         response.setName("Luis");
+        response.setId(13L);
         response.setEmail(VALID_EMAIL);
         response.setRole("CLIENT");
         when(userHandler.saveClient(any(AccountRequestDto.class))).thenReturn(response);
@@ -242,6 +247,7 @@ class UserRestControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value(VALID_EMAIL))
                 .andExpect(jsonPath("$.role").value("CLIENT"))
+                .andExpect(jsonPath("$.id").value(13))
                 .andExpect(jsonPath("$.password").doesNotExist());
 
         verify(userHandler, never()).saveOwner(any());
@@ -387,6 +393,7 @@ class UserRestControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.role").value("OWNER"))
                 .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
 

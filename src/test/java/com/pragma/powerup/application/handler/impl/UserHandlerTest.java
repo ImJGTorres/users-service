@@ -2,6 +2,7 @@ package com.pragma.powerup.application.handler.impl;
 
 import com.pragma.powerup.application.dto.request.AccountRequestDto;
 import com.pragma.powerup.application.dto.request.UserRequestDto;
+import com.pragma.powerup.application.dto.response.UserPhoneResponseDto;
 import com.pragma.powerup.application.dto.response.UserResponseDto;
 import com.pragma.powerup.application.dto.response.UserRoleResponseDto;
 import com.pragma.powerup.application.mapper.IUserRequestMapper;
@@ -16,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -148,5 +150,23 @@ class UserHandlerTest {
         assertThrows(UserNotFoundException.class, () -> userHandler.getUserById(99L));
 
         verifyNoInteractions(userResponseMapper);
+    }
+
+    @Test
+    void getClientPhoneAsksTheServicePortAndReturnsThePhoneInsideTheResponse() {
+        when(userServicePort.getClientPhone(21L)).thenReturn("+573005698325");
+
+        UserPhoneResponseDto result = userHandler.getClientPhone(21L);
+
+        assertEquals("+573005698325", result.getPhone());
+        verify(userServicePort).getClientPhone(21L);
+    }
+
+    @Test
+    void getClientPhoneWhenServicePortThrowsPropagatesTheException() {
+        when(userServicePort.getClientPhone(99L))
+                .thenThrow(new UserNotFoundException("The requested client does not exist"));
+
+        assertThrows(UserNotFoundException.class, () -> userHandler.getClientPhone(99L));
     }
 }

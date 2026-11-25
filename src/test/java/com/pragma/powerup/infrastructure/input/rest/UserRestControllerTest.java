@@ -2,6 +2,7 @@ package com.pragma.powerup.infrastructure.input.rest;
 
 import com.pragma.powerup.application.dto.request.AccountRequestDto;
 import com.pragma.powerup.application.dto.request.UserRequestDto;
+import com.pragma.powerup.application.dto.response.UserPhoneResponseDto;
 import com.pragma.powerup.application.dto.response.UserResponseDto;
 import com.pragma.powerup.application.dto.response.UserRoleResponseDto;
 import com.pragma.powerup.application.handler.IUserHandler;
@@ -37,6 +38,7 @@ class UserRestControllerTest {
     private static final String EMPLOYEES_URL = "/api/v1/employees";
     private static final String CLIENTS_URL = "/api/v1/clients";
     private static final String USER_BY_ID_URL = "/api/v1/users/{id}";
+    private static final String CLIENT_PHONE_URL = "/api/v1/clients/{id}/phone";
     private static final String VALID_DOCUMENT = "1234567890";
     private static final String VALID_PHONE = "+573005698325";
     private static final String VALID_EMAIL = "ana.gomez@correo.com";
@@ -410,6 +412,36 @@ class UserRestControllerTest {
     @Test
     void getUserByIdWithNonNumericIdReturns400() throws Exception {
         mockMvc.perform(get(USER_BY_ID_URL, "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid value for parameter 'id'"));
+
+        verifyNoInteractions(userHandler);
+    }
+
+    @Test
+    void getClientPhoneReturns200WithOnlyThePhone() throws Exception {
+        when(userHandler.getClientPhone(21L)).thenReturn(new UserPhoneResponseDto("+573005698325"));
+
+        mockMvc.perform(get(CLIENT_PHONE_URL, 21L))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phone").value("+573005698325"))
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void getClientPhoneWhenTheClientDoesNotExistReturns404WithTheDomainMessage() throws Exception {
+        when(userHandler.getClientPhone(99L))
+                .thenThrow(new UserNotFoundException("The requested client does not exist"));
+
+        mockMvc.perform(get(CLIENT_PHONE_URL, 99L))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("The requested client does not exist"));
+    }
+
+    @Test
+    void getClientPhoneWithNonNumericIdReturns400WithAShortMessage() throws Exception {
+        mockMvc.perform(get(CLIENT_PHONE_URL, "abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Invalid value for parameter 'id'"));
 

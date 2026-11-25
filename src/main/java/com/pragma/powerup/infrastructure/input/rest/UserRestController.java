@@ -2,6 +2,7 @@ package com.pragma.powerup.infrastructure.input.rest;
 
 import com.pragma.powerup.application.dto.request.AccountRequestDto;
 import com.pragma.powerup.application.dto.request.UserRequestDto;
+import com.pragma.powerup.application.dto.response.UserPhoneResponseDto;
 import com.pragma.powerup.application.dto.response.UserResponseDto;
 import com.pragma.powerup.application.dto.response.UserRoleResponseDto;
 import com.pragma.powerup.application.handler.IUserHandler;
@@ -83,5 +84,21 @@ public class UserRestController {
     @GetMapping(value = "/users/{id}", produces = "application/json")
     public ResponseEntity<UserRoleResponseDto> getUserById(@PathVariable Long id) {
         return ResponseEntity.ok(userHandler.getUserById(id));
+    }
+
+    @Operation(summary = "Get the phone of a client (only for employees, to notify the client)")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Phone of the client",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = UserPhoneResponseDto.class))),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Only an employee can read a client phone",
+                    content = @Content),
+            @ApiResponse(responseCode = "404", description = "The user does not exist or is not a client",
+                    content = @Content)
+    })
+    @GetMapping(value = "/clients/{id}/phone", produces = "application/json")
+    public ResponseEntity<UserPhoneResponseDto> getClientPhone(@PathVariable Long id) {
+        return ResponseEntity.ok(userHandler.getClientPhone(id));
     }
 }

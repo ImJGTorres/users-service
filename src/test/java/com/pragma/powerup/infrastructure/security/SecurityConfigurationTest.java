@@ -1,5 +1,6 @@
 package com.pragma.powerup.infrastructure.security;
 
+import com.pragma.powerup.application.dto.response.UserPhoneResponseDto;
 import com.pragma.powerup.application.dto.response.UserRoleResponseDto;
 import com.pragma.powerup.application.handler.IAuthHandler;
 import com.pragma.powerup.application.handler.IUserHandler;
@@ -34,6 +35,7 @@ class SecurityConfigurationTest {
     private static final String EMPLOYEES_URL = "/api/v1/employees";
     private static final String CLIENTS_URL = "/api/v1/clients";
     private static final String USER_URL = "/api/v1/users/1";
+    private static final String CLIENT_PHONE_URL = "/api/v1/clients/21/phone";
     private static final String LOGIN_URL = "/api/v1/auth/login";
     private static final String AUTHORIZATION = "Authorization";
 
@@ -206,6 +208,47 @@ class SecurityConfigurationTest {
     @Test
     void loginIsPublicAndReachesTheValidationWithoutToken() throws Exception {
         mockMvc.perform(post(LOGIN_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getClientPhoneWithoutTokenReturns401() throws Exception {
+        mockMvc.perform(get(CLIENT_PHONE_URL))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void getClientPhoneWithClientTokenReturns403() throws Exception {
+        mockMvc.perform(get(CLIENT_PHONE_URL).header(AUTHORIZATION, bearerTokenFor("CLIENT")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getClientPhoneWithOwnerTokenReturns403() throws Exception {
+        mockMvc.perform(get(CLIENT_PHONE_URL).header(AUTHORIZATION, bearerTokenFor("OWNER")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getClientPhoneWithAdminTokenReturns403() throws Exception {
+        mockMvc.perform(get(CLIENT_PHONE_URL).header(AUTHORIZATION, bearerTokenFor("ADMIN")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getClientPhoneWithEmployeeTokenReturns200() throws Exception {
+        when(userHandler.getClientPhone(21L)).thenReturn(new UserPhoneResponseDto("+573005698325"));
+
+        mockMvc.perform(get(CLIENT_PHONE_URL).header(AUTHORIZATION, bearerTokenFor("EMPLOYEE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phone").value("+573005698325"));
+    }
+
+    @Test
+    void postClientsIsStillPublicEvenThoughTheClientPhoneIsOnlyForEmployees() throws Exception {
+        mockMvc.perform(post(CLIENTS_URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());

@@ -19,6 +19,7 @@ public class UserUseCase implements IUserServicePort {
     private static final ZoneId COLOMBIA_ZONE = ZoneId.of("America/Bogota");
     private static final String UNDERAGE_MESSAGE = "The user must be of legal age";
     private static final String USER_NOT_FOUND_MESSAGE = "The requested user does not exist";
+    private static final String CLIENT_NOT_FOUND_MESSAGE = "The requested client does not exist";
 
     private final IUserPersistencePort userPersistencePort;
     private final IRolePersistencePort rolePersistencePort;
@@ -52,6 +53,14 @@ public class UserUseCase implements IUserServicePort {
     public UserModel getUserById(Long id) {
         return userPersistencePort.findUserById(id)
                 .orElseThrow(() -> new UserNotFoundException(USER_NOT_FOUND_MESSAGE));
+    }
+
+    @Override
+    public String getClientPhone(Long id) {
+        return userPersistencePort.findUserById(id)
+                .filter(user -> RoleName.CLIENT.name().equals(user.getRole().getName()))
+                .map(UserModel::getPhone)
+                .orElseThrow(() -> new UserNotFoundException(CLIENT_NOT_FOUND_MESSAGE));
     }
 
     private UserModel saveUserWithRole(UserModel userModel, RoleName roleName) {

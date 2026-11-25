@@ -2,6 +2,7 @@ package com.pragma.powerup.application.handler.impl;
 
 import com.pragma.powerup.application.dto.request.AccountRequestDto;
 import com.pragma.powerup.application.dto.request.UserRequestDto;
+import com.pragma.powerup.application.dto.response.UserPhoneResponseDto;
 import com.pragma.powerup.application.dto.response.UserResponseDto;
 import com.pragma.powerup.application.dto.response.UserRoleResponseDto;
 import com.pragma.powerup.application.handler.IUserHandler;
@@ -43,5 +44,10 @@ public class UserHandler implements IUserHandler {
     @Override
     public UserRoleResponseDto getUserById(Long id) {
         return userResponseMapper.toRoleResponse(userServicePort.getUserById(id));
+    }
+
+    @Override
+    public UserPhoneResponseDto getClientPhone(Long id) {
+        return new UserPhoneResponseDto(userServicePort.getClientPhone(id));
     }
 }

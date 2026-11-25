@@ -17,6 +17,7 @@ public class SecurityConfiguration {
     private static final String CLIENTS_URL = "/api/v1/clients";
     private static final String OWNERS_URL = "/api/v1/owners";
     private static final String EMPLOYEES_URL = "/api/v1/employees";
+    private static final String CLIENT_PHONE_URL = "/api/v1/clients/*/phone";
     private static final String ERROR_URL = "/error";
     private static final String[] SWAGGER_URLS = {"/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**"};
 
@@ -34,6 +35,7 @@ public class SecurityConfiguration {
                         .requestMatchers(ERROR_URL).permitAll()
                         .requestMatchers(HttpMethod.POST, OWNERS_URL).hasRole(RoleName.ADMIN.name())
                         .requestMatchers(HttpMethod.POST, EMPLOYEES_URL).hasRole(RoleName.OWNER.name())
+                        .requestMatchers(HttpMethod.GET, CLIENT_PHONE_URL).hasRole(RoleName.EMPLOYEE.name())
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtAdapter), UsernamePasswordAuthenticationFilter.class);
         return http.build();

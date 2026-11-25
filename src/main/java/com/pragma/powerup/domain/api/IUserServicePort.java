@@ -12,4 +12,6 @@ public interface IUserServicePort {
     UserModel saveClient(UserModel userModel);
 
     UserModel getUserById(Long id);
+
+    String getClientPhone(Long id);
 }

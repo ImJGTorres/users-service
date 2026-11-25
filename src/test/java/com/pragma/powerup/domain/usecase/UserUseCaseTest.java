@@ -306,4 +306,48 @@ class UserUseCaseTest {
 
         assertEquals("The requested user does not exist", exception.getMessage());
     }
+
+    private UserModel buildUserWithRole(String roleName) {
+        UserModel user = new UserModel();
+        user.setId(21L);
+        user.setPhone("+573005698325");
+        user.setRole(new RoleModel(4L, roleName, "Role " + roleName));
+        return user;
+    }
+
+    @Test
+    void getClientPhoneWhenTheUserIsAClientReturnsThePhone() {
+        when(userPersistencePort.findUserById(21L)).thenReturn(Optional.of(buildUserWithRole("CLIENT")));
+
+        String phone = userUseCase.getClientPhone(21L);
+
+        assertEquals("+573005698325", phone);
+    }
+
+    @Test
+    void getClientPhoneWhenTheUserDoesNotExistThrowsUserNotFoundException() {
+        when(userPersistencePort.findUserById(99L)).thenReturn(Optional.empty());
+
+        UserNotFoundException exception = assertThrows(
+                UserNotFoundException.class, () -> userUseCase.getClientPhone(99L));
+
+        assertEquals("The requested client does not exist", exception.getMessage());
+    }
+
+    @Test
+    void getClientPhoneWhenTheUserIsAnEmployeeThrowsUserNotFoundExceptionSoOtherPhonesAreNotExposed() {
+        when(userPersistencePort.findUserById(21L)).thenReturn(Optional.of(buildUserWithRole("EMPLOYEE")));
+
+        UserNotFoundException exception = assertThrows(
+                UserNotFoundException.class, () -> userUseCase.getClientPhone(21L));
+
+        assertEquals("The requested client does not exist", exception.getMessage());
+    }
+
+    @Test
+    void getClientPhoneWhenTheUserIsAnOwnerThrowsUserNotFoundException() {
+        when(userPersistencePort.findUserById(21L)).thenReturn(Optional.of(buildUserWithRole("OWNER")));
+
+        assertThrows(UserNotFoundException.class, () -> userUseCase.getClientPhone(21L));
+    }
 }
